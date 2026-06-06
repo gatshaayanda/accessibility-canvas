@@ -1,526 +1,246 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Calendar,
   CheckCircle2,
-  Crosshair,
-  Clock, // ✅ FIX: replaced Clock3
-  FileText,
-  MessageCircle,
+  Globe,
+  Keyboard,
+  Languages,
+  Moon,
   ShieldCheck,
   Sparkles,
-  Target,
-  Users,
-  WifiOff,
+  Type,
+  Wifi,
 } from "lucide-react";
-import { collection, getDocs } from "firebase/firestore";
-
-import { firestore } from "@/utils/firebaseConfig";
-
-type Highlight = {
-  id: string;
-  imageUrl?: string;
-  title?: string;
-  desc?: string;
-  showOnHome?: boolean;
-  order?: number;
-  isHero?: boolean;
-};
-
-type HomeCachePayload = {
-  savedAt: string;
-  hero: Highlight | null;
-  gallery: Highlight[];
-};
-
-const WHATSAPP_NUMBER = "+26773820883";
-
-// ✅ CONFIRMED: keep this unchanged (safe + correct key for caching layer)
-const HOME_CACHE_KEY = "sparkle_legacy_home_highlights_v1";
-
-const FALLBACK_IMAGE = "/placeholder.png";
-
-/* =========================================================
-   Helpers
-   ========================================================= */
-
-function waLink(message: string) {
-  const digits = WHATSAPP_NUMBER.replace(/[^\d]/g, "");
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
-}
-
-function safeImageSrc(src?: string) {
-  const clean = src?.trim();
-
-  if (!clean) return FALLBACK_IMAGE;
-
-  if (
-    clean.startsWith("/") ||
-    clean.startsWith("http://") ||
-    clean.startsWith("https://") ||
-    clean.startsWith("data:")
-  ) {
-    return clean;
-  }
-
-  return FALLBACK_IMAGE;
-}
-
-function readHomeCache(): HomeCachePayload | null {
-  if (typeof window === "undefined") return null;
-
-  try {
-    const raw = localStorage.getItem(HOME_CACHE_KEY);
-    if (!raw) return null;
-
-    const parsed = JSON.parse(raw) as HomeCachePayload;
-
-    if (!parsed || typeof parsed !== "object") return null;
-    if (!Array.isArray(parsed.gallery)) return null;
-
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function saveHomeCache(hero: Highlight | null, gallery: Highlight[]) {
-  if (typeof window === "undefined") return;
-
-  try {
-    const payload: HomeCachePayload = {
-      savedAt: new Date().toISOString(),
-      hero,
-      gallery,
-    };
-
-    localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(payload));
-  } catch (error) {
-    console.warn("Could not save homepage highlights for offline use:", error);
-  }
-}
-
-function formatCacheTime(value?: string) {
-  if (!value) return "";
-
-  try {
-    return new Date(value).toLocaleString("en-BW", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return "";
-  }
-}
 
 export default function HomePage() {
-  const [hero, setHero] = useState<Highlight | null>(null);
-  const [gallery, setGallery] = useState<Highlight[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [usingCachedData, setUsingCachedData] = useState(false);
-  const [cacheSavedAt, setCacheSavedAt] = useState("");
-
-  useEffect(() => {
-    let alive = true;
-
-    async function loadHighlights() {
-      const cached = readHomeCache();
-
-      if (cached) {
-        setHero(cached.hero || null);
-        setGallery(cached.gallery || []);
-        setUsingCachedData(true);
-        setCacheSavedAt(cached.savedAt);
-        setLoading(false);
-      }
-
-      try {
-        const snap = await getDocs(collection(firestore, "highlights"));
-
-        const data = snap.docs
-          .map((docSnap) => ({
-            id: docSnap.id,
-            ...(docSnap.data() as Omit<Highlight, "id">),
-          }))
-          .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-
-        const heroPick = data.find((item) => !!item.isHero) || data[0] || null;
-
-        const homeCards = data
-          .filter((item) => item.showOnHome && !item.isHero)
-          .slice(0, 4);
-
-        if (!alive) return;
-
-        setHero(heroPick);
-        setGallery(homeCards);
-        setUsingCachedData(false);
-        setCacheSavedAt(new Date().toISOString());
-
-        saveHomeCache(heroPick, homeCards);
-      } catch (error) {
-        console.error("Home highlights load failed:", error);
-
-        if (!alive) return;
-
-        const fallback = readHomeCache();
-
-        if (fallback) {
-          setHero(fallback.hero || null);
-          setGallery(fallback.gallery || []);
-          setUsingCachedData(true);
-          setCacheSavedAt(fallback.savedAt);
-        } else {
-          setHero(null);
-          setGallery([]);
-          setUsingCachedData(false);
-          setCacheSavedAt("");
-        }
-      } finally {
-        if (alive) setLoading(false);
-      }
-    }
-
-    loadHighlights();
-
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  /* =========================================================
-     UI DATA (Trigger Ready Inc redesign)
-     ========================================================= */
-
-  const quickCards = useMemo(
+  const featureCards = useMemo(
     () => [
       {
-        icon: <Target size={18} />,
-        title: "Birthday Packages",
-        desc: "Action-packed birthday experiences with equipment, safety gear and paintballs included.",
-        href: "/packages/birthdays",
+        icon: <Moon size={20} />,
+        title: "Calm Mode",
+        description:
+          "Reduce visual noise, soften presentation, and improve readability for neurodivergent-friendly experiences.",
       },
       {
-        icon: <Users size={18} />,
-        title: "Corporate Team Building",
-        desc: "Structured team-building sessions designed to improve communication and teamwork.",
-        href: "/packages/corporate",
+        icon: <Type size={20} />,
+        title: "Readable Typography",
+        description:
+          "Support for larger text sizes and improved readability preferences.",
       },
       {
-        icon: <Crosshair size={18} />,
-        title: "Combat Sessions",
-        desc: "Competitive tactical battles for friends, squads and adventure seekers.",
-        href: "/packages/combat",
+        icon: <Keyboard size={20} />,
+        title: "Keyboard Accessibility",
+        description:
+          "Designed to be navigated without a mouse using visible focus indicators and logical navigation.",
       },
       {
-        icon: <Calendar size={18} />,
-        title: "Private Events",
-        desc: "Exclusive bookings for schools, clubs and special occasions.",
-        href: "/packages/private",
+        icon: <Languages size={20} />,
+        title: "Instant Language Switching",
+        description:
+          "Switch between English and Spanish without page reloads.",
+      },
+      {
+        icon: <ShieldCheck size={20} />,
+        title: "Persistent Preferences",
+        description:
+          "Accessibility settings remain available across sessions and devices.",
+      },
+      {
+        icon: <Wifi size={20} />,
+        title: "Offline-Aware PWA",
+        description:
+          "Installable experience with preference persistence and graceful offline behavior.",
       },
     ],
     []
   );
 
-  const supportSteps = useMemo(
+  const principles = useMemo(
     () => [
-      {
-        title: "Request A Quote",
-        desc: "Tell us your event type, estimated player count and preferred date.",
-      },
-      {
-        title: "Secure Your Booking",
-        desc: "Pay the required deposit to reserve your preferred session slot.",
-      },
-      {
-        title: "Get Trigger Ready",
-        desc: "Arrive on game day and enjoy an unforgettable tactical paintball experience.",
-      },
-    ],
-    []
-  );
-
-  const valueCards = useMemo(
-    () => [
-      {
-        icon: <FileText size={18} />,
-        title: "Professional Quotations",
-        desc: "Receive professionally branded quotations with automatic deposit calculations.",
-      },
-      {
-        icon: <ShieldCheck size={18} />,
-        title: "Booking Control",
-        desc: "Track quotations, deposits, confirmations and event status from one system.",
-      },
-      {
-        icon: <Calendar size={18} />,
-        title: "Event Scheduling",
-        desc: "Manage upcoming sessions, private events and field availability efficiently.",
-      },
+      "Accessibility-first thinking",
+      "Predictable navigation",
+      "No hidden interactions",
+      "Reduced motion support",
+      "High contrast support",
+      "Persistent personalization",
     ],
     []
   );
 
   return (
-    <main
-      id="main"
-      className="overflow-hidden bg-[var(--background)] text-[var(--foreground)]"
-    >
-      {/* =========================================================
-          HERO SECTION
-          ========================================================= */}
-      <section className="page-shell relative">
+    <main className="overflow-hidden bg-[var(--background)] text-[var(--foreground)]">
+      {/* HERO */}
+      <section className="page-shell">
         <div className="container">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
-            
-            {/* LEFT: TEXT */}
+          <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <div className="space-y-6">
               <div className="eyebrow">
-                <ShieldCheck size={15} />
-                Botswana • Paintball • Bookings • Events
+                <Sparkles size={14} />
+                Accessibility • Inclusion • PWA
               </div>
 
-              {usingCachedData ? (
-                <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--border)] bg-white/80 px-3 py-2 text-xs font-semibold text-[var(--text-secondary)]">
-                  <WifiOff
-                    size={14}
-                    className="shrink-0 text-[var(--brand-primary-strong)]"
-                  />
-                  <span>
-                    Showing saved offline homepage content
-                    {cacheSavedAt
-                      ? ` • Updated ${formatCacheTime(cacheSavedAt)}`
-                      : ""}
-                  </span>
-                </div>
-              ) : null}
-
               <div className="space-y-4">
-                <h1 className="max-w-[14ch]">
-                  Tactical paintball experiences built for adrenaline, teams, and events.
+                <h1>
+                  Accessibility-first design built for real people.
                 </h1>
 
-                <p className="lead max-w-[60ch]">
-                  Trigger Ready Inc helps you book, manage, and run paintball events with
-                  structured sessions, clear pricing, and fast WhatsApp-based coordination.
+                <p className="lead">
+                  This demonstration project showcases cognitive accessibility,
+                  neurodivergent-friendly UX, persistent user preferences,
+                  language switching, calm mode, and modern Progressive Web App
+                  thinking.
                 </p>
               </div>
 
-              {/* CTA ROW */}
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <a
-                  href={waLink(
-                    "Hi Trigger Ready 👋 I’d like to book a paintball session.\n\nEvent type:\nDate:\nNumber of players:\nLocation:"
-                  )}
-                  className="btn btn-primary"
-                >
-                  <MessageCircle size={18} />
-                  Book on WhatsApp
-                </a>
-
-                <Link
-                  href="/packages/birthdays"
-                  prefetch={false}
-                  className="btn btn-outline"
-                >
-                  View Packages
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link href="/playground" className="btn btn-primary">
+                  Explore Playground
                   <ArrowRight size={18} />
                 </Link>
 
-                <Link href="/contact" prefetch={false} className="btn btn-ghost">
-                  <FileText size={18} />
-                  Contact Us
+                <Link href="/features" className="btn btn-outline">
+                  Accessibility Features
                 </Link>
               </div>
 
-              {/* BADGES */}
-              <div className="flex flex-wrap gap-2">
-                <span className="badge">
-                  <Sparkles size={14} />
-                  Birthday Events
-                </span>
-                <span className="badge">
-                  <Sparkles size={14} />
-                  Corporate Team Building
-                </span>
-                <span className="badge badge-neutral">
-                  <Clock size={14} />
-                  Fast Booking Response
-                </span>
-              </div>
-
-              {/* QUICK TRUST POINTS */}
               <div className="grid gap-3 sm:grid-cols-3">
                 {[
-                  "Structured game sessions",
-                  "Safety-first experience",
-                  "Fast WhatsApp coordination",
+                  "Calm Mode",
+                  "EN / ES Switching",
+                  "Preference Persistence",
                 ].map((item) => (
-                  <div key={item} className="card-outline-gold">
-                    <div className="card-inner flex items-start gap-3">
-                      <span className="mt-0.5 text-[var(--brand-primary)]">
-                        <CheckCircle2 size={18} />
-                      </span>
-                      <p className="text-sm font-semibold text-[var(--text-secondary)]">
-                        {item}
-                      </p>
+                  <div key={item} className="card">
+                    <div className="card-inner flex items-center gap-3">
+                      <CheckCircle2
+                        size={18}
+                        className="text-[var(--success)]"
+                      />
+                      <p className="text-sm font-semibold">{item}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* RIGHT: HERO CARD */}
-            <div className="relative">
-              <div className="card-elevated overflow-hidden">
+            <div className="card">
+              <div className="card-inner space-y-5">
+                <div className="badge">
+                  Demo Preference Preview
+                </div>
 
-                {/* IMAGE */}
-                <div className="relative min-h-[420px] bg-[linear-gradient(180deg,#fffefb_0%,#f7f1e4_100%)]">
-                  <div className="relative h-[260px] w-full overflow-hidden bg-[var(--surface-2)] md:h-[300px]">
-                    <img
-                      src={safeImageSrc(hero?.imageUrl)}
-                      alt={hero?.title || "Trigger Ready highlight"}
-                      className="h-full w-full object-cover"
-                      onError={(event) => {
-                        event.currentTarget.src = FALLBACK_IMAGE;
-                      }}
-                    />
-
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.02)_0%,rgba(0,0,0,0.18)_100%)]" />
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-[var(--border)] p-4">
+                    <p className="font-semibold">Language</p>
+                    <p className="muted">English / Español</p>
                   </div>
 
-                  {/* CONTENT */}
-                  <div className="relative z-10 flex flex-col justify-between p-6 md:p-8">
-                    <div className="space-y-4">
-                      
-                      <div className="inline-flex w-fit items-center rounded-full border border-[var(--border-strong)] bg-white/90 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--brand-primary-strong)]">
-                        Trigger Ready Inc
-                      </div>
+                  <div className="rounded-xl border border-[var(--border)] p-4">
+                    <p className="font-semibold">Typography</p>
+                    <p className="muted">Default • Large • Extra Large</p>
+                  </div>
 
-                      <div className="frame-gold p-5">
-                        <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary-strong)]">
-                          Welcome
-                        </p>
-
-                        <h2 className="mt-2 text-2xl">
-                          {hero?.title ||
-                            "Book structured paintball events with ease."}
-                        </h2>
-
-                        <p className="mt-3 text-sm leading-7 text-[var(--text-secondary)]">
-                          {hero?.desc ||
-                            "Manage birthdays, corporate events and private sessions with a system built for speed, clarity and coordination."}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* INFO CARDS */}
-                    <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                      <div className="card-outline-gold">
-                        <div className="card-inner">
-                          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--brand-primary-strong)]">
-                            Events
-                          </p>
-                          <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                            Birthdays, corporate team building, private bookings.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="card-outline-gold">
-                        <div className="card-inner">
-                          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--brand-primary-strong)]">
-                            System
-                          </p>
-                          <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                            Quotes, scheduling, deposits, and event tracking.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-5">
-                      <a
-                        href={waLink(
-                          "Hi Trigger Ready 👋 I need help planning an event.\n\nEvent type:\nDate:\nPlayers:\nBudget:"
-                        )}
-                        className="btn btn-outline w-full justify-center"
-                      >
-                        <MessageCircle size={18} />
-                        Plan My Event
-                      </a>
-                    </div>
+                  <div className="rounded-xl border border-[var(--border)] p-4">
+                    <p className="font-semibold">Accessibility Modes</p>
+                    <p className="muted">
+                      Calm Mode • High Contrast • Reduced Motion
+                    </p>
                   </div>
                 </div>
-              </div>
 
-              {loading ? (
-                <p className="mt-3 text-xs font-semibold text-[var(--text-muted)]">
-                  Loading latest event data…
-                </p>
-              ) : null}
+                <Link
+                  href="/playground"
+                  className="btn btn-outline w-full justify-center"
+                >
+                  Try Accessibility Controls
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* =========================================================
-          QUICK PACKAGES SECTION
-          ========================================================= */}
+      {/* KEY PRINCIPLES */}
       <section className="section-shell">
         <div className="container">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-2">
-              <div className="eyebrow">Packages</div>
-              <h2 className="section-title">
-                Choose your experience type.
-              </h2>
-              <p className="section-copy">
-                Structured packages designed for different group sizes and event types.
-              </p>
-            </div>
-
-            <Link href="/contact" prefetch={false} className="btn btn-outline">
-              Contact Us
-              <ArrowRight size={18} />
-            </Link>
+          <div className="mb-8">
+            <div className="eyebrow">Key Principles</div>
+            <h2 className="section-title">
+              Accessibility demonstrated through behavior.
+            </h2>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {quickCards.map((item) => (
-              <Link
-                key={item.title}
-                href={item.href}
-                prefetch={false}
-                className="card group block overflow-hidden"
-              >
-                <div className="card-inner flex h-full flex-col">
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--brand-tint)] text-[var(--brand-primary-strong)]">
-                    {item.icon}
-                  </div>
-
-                  <h3 className="text-lg">{item.title}</h3>
-
-                  <p className="mt-2 text-sm leading-7 text-[var(--text-secondary)]">
-                    {item.desc}
-                  </p>
-
-                  <div className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-[var(--brand-primary-strong)]">
-                    Explore
-                    <ArrowRight
-                      size={16}
-                      className="transition-transform duration-200 group-hover:translate-x-1"
-                    />
-                  </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {principles.map((item) => (
+              <div key={item} className="card">
+                <div className="card-inner flex items-center gap-3">
+                  <CheckCircle2
+                    size={18}
+                    className="text-[var(--success)]"
+                  />
+                  <span className="font-semibold">{item}</span>
                 </div>
-              </Link>
+              </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FEATURES */}
+      <section className="section-shell">
+        <div className="container">
+          <div className="mb-8">
+            <div className="eyebrow">Accessibility Features</div>
+            <h2>Inclusive design patterns in practice.</h2>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {featureCards.map((feature) => (
+              <div key={feature.title} className="card">
+                <div className="card-inner">
+                  <div className="mb-4 inline-flex rounded-xl border border-[var(--border)] p-3">
+                    {feature.icon}
+                  </div>
+
+                  <h3>{feature.title}</h3>
+
+                  <p className="mt-3 text-sm">
+                    {feature.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* DEMO CTA */}
+      <section className="section-shell">
+        <div className="container">
+          <div className="card">
+            <div className="card-inner text-center">
+              <div className="mx-auto mb-4 w-fit badge">
+                <Globe size={14} />
+                Accessibility Playground
+              </div>
+
+              <h2>Experience the accessibility controls yourself.</h2>
+
+              <p className="lead mx-auto mt-4 max-w-2xl">
+                Test language switching, calm mode, contrast options,
+                typography controls, motion preferences, and persistence
+                behavior inside the interactive playground.
+              </p>
+
+              <div className="mt-6">
+                <Link href="/playground" className="btn btn-primary">
+                  Open Playground
+                  <ArrowRight size={18} />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>

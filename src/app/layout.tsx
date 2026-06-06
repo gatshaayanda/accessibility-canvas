@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
+
 import "./globals.css";
 
 import InstallPrompt from "@/components/InstallPrompt";
@@ -10,47 +11,46 @@ import Loader from "@/components/AdminHubLoader";
 import ChatWidget from "@/components/ChatWidget";
 import { AnalyticsProvider } from "@/components/AnalyticsProvider";
 
+import { AccessibilityProvider } from "@/context/accessibility-context";
+import { LanguageProvider } from "@/context/language-context";
+import { PreferencesProvider } from "@/context/preferences-context";
+
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const montserrat = Montserrat({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
 const inter = Inter({
-  variable: "--font-ui",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
+  variable: "--font-sans",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Sparkle Legacy Insurance Brokers",
-    template: "%s | Sparkle Legacy Insurance Brokers",
+    default: "Accessibility-First PWA Showcase",
+    template: "%s | Accessibility-First PWA Showcase",
   },
   description:
-    "Sparkle Legacy Insurance Brokers offers clear, modern insurance support in Botswana with quote guidance, claims help, and trusted policy assistance.",
-  applicationName: "Sparkle Legacy Insurance Brokers",
+    "A polished accessibility-first Progressive Web App demonstrating cognitive accessibility, neurodivergent-friendly UX, preference persistence, language switching, and calm design principles.",
+  applicationName: "Accessibility-First PWA Showcase",
   keywords: [
-    "Sparkle Legacy Insurance Brokers",
-    "Botswana insurance",
-    "insurance brokers Botswana",
-    "insurance quotes Botswana",
-    "claims support Botswana",
-    "short term insurance",
-    "long term insurance",
-    "SME insurance Botswana",
+    "Accessibility",
+    "WCAG",
+    "Accessibility First",
+    "Neurodivergent UX",
+    "Calm Mode",
+    "PWA",
+    "Inclusive Design",
+    "Language Switching",
+    "Accessibility Preferences",
+    "Keyboard Navigation",
+    "Reduced Motion",
   ],
   manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "Sparkle Legacy Insurance Brokers",
+    title: "Accessibility-First PWA Showcase",
     description:
-      "A modern digital insurance platform for Botswana focused on trust, clarity, quotes, and claims support.",
-    siteName: "Sparkle Legacy Insurance Brokers",
+      "A practical demonstration of accessible design, persistent user preferences, calm interfaces, and inclusive user experience patterns.",
+    siteName: "Accessibility-First PWA Showcase",
     type: "website",
   },
 };
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fcfbf7",
+  themeColor: "#fafaf8",
 };
 
 export default function RootLayout({
@@ -70,40 +70,57 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="light"
-      className={`${montserrat.variable} ${inter.variable}`}
       suppressHydrationWarning
+      className={inter.variable}
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans antialiased transition-colors duration-300"
+        className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans antialiased"
       >
-        {/* Global loader (kept intact) */}
         <Loader />
 
         <AnalyticsProvider>
-          <div className="flex min-h-screen flex-col">
-            
-            {/* Header shell (kept sticky + UX polish preserved) */}
-            <div className="sticky top-0 z-40 border-b border-[var(--border)] bg-[rgba(255,253,249,0.88)] backdrop-blur-md transition-all duration-300">
-              <Header />
-            </div>
+          <PreferencesProvider>
+            <LanguageProvider>
+              <AccessibilityProvider>
 
-            {/* Main app area */}
-            <main className="flex-1 transition-opacity duration-300">
-              {children}
-            </main>
+                {/* Skip Links */}
+                <a href="#main-content" className="skip-link">
+                  Skip to Content
+                </a>
 
-            <Footer />
-          </div>
+                <a href="#site-navigation" className="skip-link">
+                  Skip to Navigation
+                </a>
 
-          {/* PWA / system utilities (kept all) */}
-          <ServiceWorkerRegister />
-          <InstallPrompt />
-          <ChatWidget />
+                <div className="flex min-h-screen flex-col">
+                  {/* Header */}
+                  <div className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-md">
+                    <div id="site-navigation">
+                      <Header />
+                    </div>
+                  </div>
 
-          {/* Vercel tooling (kept all) */}
-          <Analytics />
-          <SpeedInsights />
+                  {/* Main */}
+                  <main id="main-content" className="flex-1" tabIndex={-1}>
+                    {children}
+                  </main>
+
+                  <Footer />
+                </div>
+
+                {/* App utilities */}
+                <ServiceWorkerRegister />
+                <InstallPrompt />
+                <ChatWidget />
+
+                {/* Analytics */}
+                <Analytics />
+                <SpeedInsights />
+
+              </AccessibilityProvider>
+            </LanguageProvider>
+          </PreferencesProvider>
         </AnalyticsProvider>
       </body>
     </html>

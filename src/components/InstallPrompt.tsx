@@ -36,16 +36,23 @@ export default function InstallPrompt() {
 
   if (installed || dismissed || !deferredPrompt) return null;
 
-  async function handleInstall() {
+  const handleInstall = async () => {
     if (!deferredPrompt) return;
 
-    await deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
+    try {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
 
-    if (choice.outcome === "accepted") {
-      setDeferredPrompt(null);
+      if (choice.outcome === "accepted") {
+        setDeferredPrompt(null);
+        setInstalled(true);
+      } else {
+        setDismissed(true);
+      }
+    } catch {
+      // fail silently
     }
-  }
+  };
 
   return (
     <div className="fixed bottom-24 right-6 z-40 max-w-[320px] rounded-[1.25rem] border border-[var(--border)] bg-white p-4 shadow-[var(--shadow-lg)]">
@@ -70,7 +77,11 @@ export default function InstallPrompt() {
       </div>
 
       <div className="mt-4">
-        <button type="button" onClick={handleInstall} className="btn btn-primary w-full">
+        <button
+          type="button"
+          onClick={handleInstall}
+          className="btn btn-primary w-full"
+        >
           <Download size={18} />
           Install App
         </button>

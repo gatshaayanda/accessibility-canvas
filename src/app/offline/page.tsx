@@ -14,42 +14,40 @@ export default function OfflinePage() {
                 </div>
 
                 <div className="eyebrow justify-center">
-                  Sparkle Legacy • Offline Mode
+                  Offline mode active
                 </div>
 
-                <h1 className="mx-auto max-w-[14ch]">
-                  You are offline, but the app is still available.
+                <h1 className="mx-auto max-w-[18ch]">
+                  You are offline
                 </h1>
 
-                <p className="mx-auto mt-4 max-w-[58ch] text-sm leading-7 text-[var(--text-secondary)]">
-                  Some saved pages may still open from your device. New articles,
-                  case updates, messages, images, and Firebase content will refresh
-                  when your connection comes back.
+                <p className="mx-auto mt-4 max-w-[60ch] text-sm leading-7 text-[var(--text-secondary)]">
+                  Some parts of this app may still work from saved data on your device.
+                  New content will load when your connection is restored.
                 </p>
 
                 <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
                   <Link href="/" prefetch={false} className="btn btn-primary">
                     <Home size={18} />
-                    Go Home
+                    Home
                   </Link>
 
                   <Link href="/blog" prefetch={false} className="btn btn-outline">
                     <FileText size={18} />
-                    Saved Insights
+                    Saved content
                   </Link>
 
-                  <Link href="/claims" prefetch={false} className="btn btn-ghost">
+                  <Link href="/help" prefetch={false} className="btn btn-ghost">
                     <MessageCircle size={18} />
-                    Claims Help
+                    Help
                   </Link>
                 </div>
               </div>
             </div>
 
             <div className="mt-8 frame-gold p-5 text-sm leading-7 text-[var(--text-secondary)]">
-              <b className="text-[var(--text-primary)]">Note:</b> Offline mode
-              works best after you have opened the page at least once while
-              connected to the internet.
+              <b className="text-[var(--text-primary)]">Note:</b>{" "}
+              Offline support depends on previously loaded content. Some features may be limited.
             </div>
           </div>
         </div>

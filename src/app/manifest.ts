@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Sparkle Legacy Insurance Brokers",
-    short_name: "Sparkle Legacy",
+    name: "Accessibility Demo System",
+    short_name: "A11y Demo",
     description:
-      "A modern insurance platform for Botswana focused on quotes, claims support, and clearer cover guidance.",
+      "An accessibility-first interface demo focused on clarity, low cognitive load interaction, and adaptive UI behavior.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#fcfbf7",
     theme_color: "#fcfbf7",
     lang: "en",
-    categories: ["business", "finance", "productivity"],
+    categories: ["accessibility", "productivity", "utilities"],
     icons: [
       {
         src: "/icon",
