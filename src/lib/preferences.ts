@@ -1,9 +1,3 @@
-export const PREFERENCES_KEYS = {
-  language: "app_language_v1",
-  accessibility: "app_accessibility_v1",
-  preferences: "app_preferences_v1",
-} as const;
-
 export type Language = "en" | "es";
 
 export type AccessibilityPreferences = {
@@ -18,7 +12,7 @@ export type AppPreferences = {
   accessibility: AccessibilityPreferences;
 };
 
-const DEFAULT_PREFERENCES: AppPreferences = {
+export const DEFAULT_PREFERENCES: AppPreferences = {
   language: "en",
   accessibility: {
     reducedMotion: false,
@@ -28,45 +22,41 @@ const DEFAULT_PREFERENCES: AppPreferences = {
   },
 };
 
+const KEY = "app_preferences_v1";
+
 export function getPreferences(): AppPreferences {
   if (typeof window === "undefined") return DEFAULT_PREFERENCES;
 
   try {
-    const raw = localStorage.getItem(PREFERENCES_KEYS.preferences);
+    const raw = localStorage.getItem(KEY);
     if (!raw) return DEFAULT_PREFERENCES;
 
     return {
       ...DEFAULT_PREFERENCES,
-      ...JSON.parse(raw),
+      ...(JSON.parse(raw) as Partial<AppPreferences>),
     };
   } catch {
     return DEFAULT_PREFERENCES;
   }
 }
 
-export function savePreferences(prefs: AppPreferences) {
+export function savePreferences(p: AppPreferences) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(PREFERENCES_KEYS.preferences, JSON.stringify(prefs));
+  localStorage.setItem(KEY, JSON.stringify(p));
 }
 
 export function updatePreferences(partial: Partial<AppPreferences>) {
   const current = getPreferences();
-  const updated = {
+
+  const updated: AppPreferences = {
     ...current,
     ...partial,
     accessibility: {
       ...current.accessibility,
-      ...(partial.accessibility || {}),
+      ...(partial.accessibility ?? {}),
     },
   };
 
-  savePreferences(updated);
-  return updated;
-}
-
-export function setLanguage(lang: Language) {
-  const current = getPreferences();
-  const updated = { ...current, language: lang };
   savePreferences(updated);
   return updated;
 }

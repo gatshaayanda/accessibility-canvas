@@ -11,9 +11,7 @@ import Loader from "@/components/AdminHubLoader";
 import ChatWidget from "@/components/ChatWidget";
 import { AnalyticsProvider } from "@/components/AnalyticsProvider";
 
-import { AccessibilityProvider } from "@/context/accessibility-context";
-import { LanguageProvider } from "@/context/language-context";
-import { PreferencesProvider } from "@/context/preferences-context";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -80,9 +78,9 @@ export default function RootLayout({
         <Loader />
 
         <AnalyticsProvider>
-          <PreferencesProvider>
-            <LanguageProvider>
-              <AccessibilityProvider>
+        
+  <LanguageProvider>
+    
 
                 {/* Skip Links */}
                 <a href="#main-content" className="skip-link">
@@ -114,13 +112,15 @@ export default function RootLayout({
                 <InstallPrompt />
                 <ChatWidget />
 
+                </LanguageProvider>
+
                 {/* Analytics */}
                 <Analytics />
                 <SpeedInsights />
 
-              </AccessibilityProvider>
-            </LanguageProvider>
-          </PreferencesProvider>
+        
+
+         
         </AnalyticsProvider>
       </body>
     </html>

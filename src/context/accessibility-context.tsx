@@ -23,13 +23,19 @@ export function AccessibilityProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [preferences, setPreferences] =
-    useState<AccessibilityPreferences>({
-      reducedMotion: false,
-      highContrast: false,
-      largeText: false,
-      focusMode: false,
-    });
+const [preferences, setPreferences] =
+  useState<AccessibilityPreferences>(() => {
+    if (typeof window === "undefined") {
+      return {
+        reducedMotion: false,
+        highContrast: false,
+        largeText: false,
+        focusMode: false,
+      };
+    }
+
+    return getPreferences().accessibility;
+  });
 
   useEffect(() => {
     const prefs = getPreferences();

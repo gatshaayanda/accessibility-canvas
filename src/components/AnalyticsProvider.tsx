@@ -1,41 +1,32 @@
-// src/components/AnalyticsProvider.tsx
 "use client";
 
 import { ReactNode, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { logEvent, type Analytics } from "firebase/analytics";
-
-import { getAnalyticsClient } from "@/utils/firebaseConfig";
 
 export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const path = usePathname();
 
   useEffect(() => {
-    let mounted = true;
+    if (typeof window === "undefined") return;
 
-    async function trackPageView() {
+    (async () => {
       try {
-        if (typeof window === "undefined") return;
+        const { getAnalyticsClient } = await import("@/utils/firebaseConfig");
 
         const analytics = await getAnalyticsClient();
+        if (!analytics) return;
 
-        if (!mounted || !analytics) return;
+        const { logEvent } = await import("firebase/analytics");
 
-        logEvent(analytics as Analytics, "page_view", {
+        logEvent(analytics, "page_view", {
           page_path: path,
           page_location: window.location.href,
           page_title: document.title,
         });
-      } catch (error) {
-        console.warn("Analytics page view skipped:", error);
+      } catch (err) {
+        console.warn("Analytics skipped:", err);
       }
-    }
-
-    trackPageView();
-
-    return () => {
-      mounted = false;
-    };
+    })();
   }, [path]);
 
   return <>{children}</>;

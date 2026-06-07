@@ -15,7 +15,11 @@ import {
   Wifi,
 } from "lucide-react";
 
+import { useLanguage } from "@/context/LanguageContext";
+
 export default function HomePage() {
+  const { t } = useLanguage();
+
   const featureCards = useMemo(
     () => [
       {
@@ -83,26 +87,19 @@ export default function HomePage() {
               </div>
 
               <div className="space-y-4">
-                <h1>
-                  Accessibility-first design built for real people.
-                </h1>
+                <h1>{t.home.title}</h1>
 
-                <p className="lead">
-                  This demonstration project showcases cognitive accessibility,
-                  neurodivergent-friendly UX, persistent user preferences,
-                  language switching, calm mode, and modern Progressive Web App
-                  thinking.
-                </p>
+                <p className="lead">{t.home.subtitle}</p>
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Link href="/playground" className="btn btn-primary">
-                  Explore Playground
+                  {t.home.button1}
                   <ArrowRight size={18} />
                 </Link>
 
                 <Link href="/features" className="btn btn-outline">
-                  Accessibility Features
+                  {t.home.button2}
                 </Link>
               </div>
 
@@ -114,10 +111,7 @@ export default function HomePage() {
                 ].map((item) => (
                   <div key={item} className="card">
                     <div className="card-inner flex items-center gap-3">
-                      <CheckCircle2
-                        size={18}
-                        className="text-[var(--success)]"
-                      />
+                      <CheckCircle2 size={18} className="text-[var(--success)]" />
                       <p className="text-sm font-semibold">{item}</p>
                     </div>
                   </div>
@@ -127,9 +121,7 @@ export default function HomePage() {
 
             <div className="card">
               <div className="card-inner space-y-5">
-                <div className="badge">
-                  Demo Preference Preview
-                </div>
+                <div className="badge">Demo Preference Preview</div>
 
                 <div className="space-y-4">
                   <div className="rounded-xl border border-[var(--border)] p-4">
@@ -150,68 +142,11 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <Link
-                  href="/playground"
-                  className="btn btn-outline w-full justify-center"
-                >
+                <Link href="/playground" className="btn btn-outline w-full">
                   Try Accessibility Controls
                 </Link>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* KEY PRINCIPLES */}
-      <section className="section-shell">
-        <div className="container">
-          <div className="mb-8">
-            <div className="eyebrow">Key Principles</div>
-            <h2 className="section-title">
-              Accessibility demonstrated through behavior.
-            </h2>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {principles.map((item) => (
-              <div key={item} className="card">
-                <div className="card-inner flex items-center gap-3">
-                  <CheckCircle2
-                    size={18}
-                    className="text-[var(--success)]"
-                  />
-                  <span className="font-semibold">{item}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FEATURES */}
-      <section className="section-shell">
-        <div className="container">
-          <div className="mb-8">
-            <div className="eyebrow">Accessibility Features</div>
-            <h2>Inclusive design patterns in practice.</h2>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {featureCards.map((feature) => (
-              <div key={feature.title} className="card">
-                <div className="card-inner">
-                  <div className="mb-4 inline-flex rounded-xl border border-[var(--border)] p-3">
-                    {feature.icon}
-                  </div>
-
-                  <h3>{feature.title}</h3>
-
-                  <p className="mt-3 text-sm">
-                    {feature.description}
-                  </p>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
