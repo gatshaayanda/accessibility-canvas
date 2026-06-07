@@ -7,28 +7,14 @@ type BotResponse = {
 
 const SUGGESTIONS = {
   HELP: "Help",
-  EXPLORE: "Explore options",
-  ASK: "Ask a question",
+  EXPLORE: "Explore features",
   NAVIGATE: "Navigate page",
-  CONTACT: "Contact support",
-  RESET: "Reset",
-  INFO: "More info",
+  ACCESSIBILITY: "Accessibility controls",
+  ABOUT: "What is this system?",
+  RESET: "Reset help",
 } as const;
 
 type Suggestion = typeof SUGGESTIONS[keyof typeof SUGGESTIONS];
-
-const normalize = (text: string) =>
-  String(text ?? "")
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-const has = (text: string, patterns: (string | RegExp)[]) =>
-  patterns.some((p) =>
-    p instanceof RegExp ? p.test(text) : text.includes(p)
-  );
 
 function format(text: string) {
   return text
@@ -45,89 +31,77 @@ function reply(text: string, suggestions?: Suggestion[]): BotResponse {
 }
 
 /* -----------------------------
-   CORE RESPONSES (NEUTRAL SYSTEM)
+   CORE RESPONSES
 ------------------------------*/
 
-function getHelp(): BotResponse {
+function help(): BotResponse {
   return reply(
     [
-      "Help options available.",
+      "I can help you understand this accessibility system.",
       "",
-      "You can:",
-      "• ask a question",
-      "• request navigation help",
-      "• request page explanation",
-      "• reset conversation",
+      "You can ask about:",
+      "• accessibility controls (font, calm mode, contrast)",
+      "• how to navigate the pages",
+      "• what this demo is for",
+      "• how features work together",
     ].join("\n"),
-    [SUGGESTIONS.ASK, SUGGESTIONS.NAVIGATE, SUGGESTIONS.INFO]
+    [SUGGESTIONS.ACCESSIBILITY, SUGGESTIONS.NAVIGATE, SUGGESTIONS.ABOUT]
   );
 }
 
-function getExplore(): BotResponse {
+function explore(): BotResponse {
   return reply(
     [
-      "Explore options:",
+      "This system demonstrates accessibility-first UI design.",
       "",
-      "Use this to:",
-      "• view available sections",
-      "• understand page features",
-      "• find where actions are located",
+      "Key areas you can explore:",
+      "• Home page (overview)",
+      "• Features page (capabilities)",
+      "• Playground (live controls)",
     ].join("\n"),
-    [SUGGESTIONS.NAVIGATE, SUGGESTIONS.INFO]
+    [SUGGESTIONS.NAVIGATE, SUGGESTIONS.ACCESSIBILITY]
   );
 }
 
-function getAsk(): BotResponse {
+function navigate(): BotResponse {
   return reply(
     [
-      "Ask a question.",
+      "Navigation help:",
       "",
-      "You can type anything related to the page or system.",
-      "Example:",
-      "• what can I do here",
-      "• where is a feature located",
+      "Top bar → main sections",
+      "Features → system capabilities",
+      "Playground → change settings live",
     ].join("\n"),
-    [SUGGESTIONS.HELP, SUGGESTIONS.NAVIGATE]
+    [SUGGESTIONS.EXPLORE, SUGGESTIONS.ACCESSIBILITY]
   );
 }
 
-function getNavigate(): BotResponse {
+function accessibility(): BotResponse {
   return reply(
     [
-      "Navigation help available.",
+      "Accessibility controls in this system:",
       "",
-      "You can request:",
-      "• where something is",
-      "• how to use a feature",
-      "• what each section does",
+      "• Font size scaling",
+      "• Calm mode (reduces visual noise)",
+      "• High contrast mode",
+      "• Reduced motion support (CSS-based)",
+      "",
+      "All settings are applied globally via data attributes.",
     ].join("\n"),
-    [SUGGESTIONS.EXPLORE, SUGGESTIONS.INFO]
+    [SUGGESTIONS.NAVIGATE, SUGGESTIONS.EXPLORE]
   );
 }
 
-function getContact(): BotResponse {
+function about(): BotResponse {
   return reply(
     [
-      "Contact option selected.",
+      "This is an accessibility-first Progressive Web App demo.",
       "",
-      "You can request support through available channels.",
-      "Or describe your issue for guidance.",
-    ].join("\n"),
-    [SUGGESTIONS.HELP, SUGGESTIONS.ASK]
-  );
-}
-
-function getInfo(): BotResponse {
-  return reply(
-    [
-      "Information mode.",
-      "",
-      "This system is designed for:",
-      "• clarity",
-      "• accessibility",
-      "• low cognitive load interaction",
-      "",
-      "You can ask for help at any time.",
+      "It demonstrates:",
+      "• cognitive accessibility principles",
+      "• predictable UI structure",
+      "• preference-based customization",
+      "• calm, low-stimulation design patterns",
     ].join("\n"),
     [SUGGESTIONS.HELP, SUGGESTIONS.EXPLORE]
   );
@@ -136,14 +110,14 @@ function getInfo(): BotResponse {
 function fallback(): BotResponse {
   return reply(
     [
-      "Input not clearly recognized.",
+      "I didn’t fully understand that request.",
       "",
-      "You can:",
-      "• ask a question",
-      "• request help",
-      "• request navigation support",
+      "Try asking about:",
+      "• accessibility controls",
+      "• navigation",
+      "• what this system does",
     ].join("\n"),
-    [SUGGESTIONS.HELP, SUGGESTIONS.ASK, SUGGESTIONS.EXPLORE]
+    [SUGGESTIONS.HELP, SUGGESTIONS.ACCESSIBILITY]
   );
 }
 
@@ -152,19 +126,20 @@ function fallback(): BotResponse {
 ------------------------------*/
 
 function detect(text: string): BotResponse {
-  if (!text) return getHelp();
+  const t = text.toLowerCase().trim();
 
-  if (has(text, [/\b(help|start|menu)\b/])) return getHelp();
+  if (!t) return help();
 
-  if (has(text, [/\b(explore|browse|options)\b/])) return getExplore();
+  if (t.match(/\b(help|menu|start)\b/)) return help();
 
-  if (has(text, [/\b(ask|question)\b/])) return getAsk();
+  if (t.match(/\b(explore|features|overview)\b/)) return explore();
 
-  if (has(text, [/\b(navigate|where|location|find)\b/])) return getNavigate();
+  if (t.match(/\b(navigate|where|page|go)\b/)) return navigate();
 
-  if (has(text, [/\b(contact|support)\b/])) return getContact();
+  if (t.match(/\b(font|calm|contrast|accessibility|settings)\b/))
+    return accessibility();
 
-  if (has(text, [/\b(info|information|about)\b/])) return getInfo();
+  if (t.match(/\b(what|about|why|system)\b/)) return about();
 
   return fallback();
 }
@@ -183,6 +158,5 @@ export async function POST(req: Request) {
     raw = "";
   }
 
-  const text = normalize(raw);
-  return NextResponse.json(detect(text));
+  return NextResponse.json(detect(raw));
 }

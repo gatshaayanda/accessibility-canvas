@@ -17,7 +17,7 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#fcfbf7",
+          background: "#fafaf8",
         }}
       >
         <svg
@@ -28,40 +28,41 @@ export default function AppleIcon() {
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
+            {/* Shared system gradient (matches main icon) */}
             <linearGradient
-              id="goldApple"
+              id="primary"
               x1="0%"
               y1="0%"
               x2="100%"
               y2="100%"
             >
               <stop offset="0%" stopColor="#a4976a" />
-              <stop offset="45%" stopColor="#887337" />
+              <stop offset="50%" stopColor="#887337" />
               <stop offset="100%" stopColor="#6f5d2b" />
             </linearGradient>
 
-            <radialGradient id="haloApple" cx="50%" cy="40%" r="60%">
+            {/* Soft accessibility halo */}
+            <radialGradient id="halo" cx="50%" cy="40%" r="60%">
               <stop offset="0%" stopColor="#fffdf8" />
-              <stop offset="45%" stopColor="#efe7d4" />
-              <stop offset="100%" stopColor="#e0d3af" />
+              <stop offset="100%" stopColor="#e6ddc6" />
             </radialGradient>
           </defs>
 
           {/* Background */}
-          <rect width="180" height="180" rx="42" fill="#fcfbf7" />
+          <rect width="180" height="180" rx="42" fill="#fafaf8" />
 
-          {/* Glow halo */}
-          <circle cx="90" cy="90" r="58" fill="url(#haloApple)" />
+          {/* Depth halo */}
+          <circle cx="90" cy="90" r="58" fill="url(#halo)" />
 
-          {/* Apple shape */}
+          {/* Main icon shape */}
           <path
             d="M90 34c25 0 46 20 46 46 0 35-39 72-46 79-7-7-46-44-46-79 0-26 21-46 46-46Z"
-            fill="url(#goldApple)"
+            fill="url(#primary)"
             stroke="#fffdf8"
             strokeWidth="5"
           />
 
-          {/* Check mark */}
+          {/* Accessibility checkmark */}
           <path
             d="M73 92l12 12 24-28"
             fill="none"

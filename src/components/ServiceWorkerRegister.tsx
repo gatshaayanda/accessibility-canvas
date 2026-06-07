@@ -13,9 +13,12 @@ export default function ServiceWorkerRegister() {
           scope: "/",
         });
 
-        console.log("Sparkle Legacy service worker registered:", registration.scope);
+        console.log(
+          "Service worker registered successfully:",
+          registration.scope
+        );
       } catch (error) {
-        console.warn("Sparkle Legacy service worker registration failed:", error);
+        console.warn("Service worker registration failed:", error);
       }
     };
 

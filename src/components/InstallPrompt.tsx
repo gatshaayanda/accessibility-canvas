@@ -50,19 +50,23 @@ export default function InstallPrompt() {
         setDismissed(true);
       }
     } catch {
-      // fail silently
+      // silent fail (PWA install is browser-controlled)
     }
   };
 
   return (
-    <div className="fixed bottom-24 right-6 z-40 max-w-[320px] rounded-[1.25rem] border border-[var(--border)] bg-white p-4 shadow-[var(--shadow-lg)]">
+    <div className="fixed bottom-24 right-6 z-40 max-w-[320px] rounded-[1.25rem] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-lg)]">
+      
+      {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-extrabold text-[var(--text-primary)]">
-            Install Sparkle Legacy
+            Install Accessibility Demo
           </p>
+
           <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
-            Add the app to your phone for quicker access to quotes, claims, and support.
+            Add this app to your device for faster access, offline support,
+            and a smoother accessibility experience.
           </p>
         </div>
 
@@ -76,6 +80,7 @@ export default function InstallPrompt() {
         </button>
       </div>
 
+      {/* Action */}
       <div className="mt-4">
         <button
           type="button"
