@@ -1,45 +1,47 @@
-const CACHE_VERSION = "sparkle-legacy-v1";
+const CACHE_VERSION = "accessibility-demo-v1";
+
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
 
 const APP_SHELL = [
   "/",
   "/offline",
-  "/claims",
-  "/blog",
-  "/c/short-term",
-  "/c/long-term",
-  "/c/business",
-  "/c/retirement",
-  "/client/login",
-  "/placeholder.png",
+  "/features",
+  "/playground",
   "/manifest.webmanifest",
 ];
 
+// -----------------------------
+// INSTALL
+// -----------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
+    caches.open(STATIC_CACHE).then(async (cache) => {
+      await cache.addAll(APP_SHELL);
+      self.skipWaiting();
+    })
   );
 });
 
+// -----------------------------
+// ACTIVATE
+// -----------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => !key.startsWith(CACHE_VERSION))
-            .map((key) => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
+    caches.keys().then(async (keys) => {
+      await Promise.all(
+        keys
+          .filter((key) => !key.startsWith(CACHE_VERSION))
+          .map((key) => caches.delete(key))
+      );
+      self.clients.claim();
+    })
   );
 });
 
+// -----------------------------
+// FETCH STRATEGY
+// -----------------------------
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
@@ -47,38 +49,52 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
+  // External requests → network first
   if (url.origin !== self.location.origin) {
     event.respondWith(networkFirst(request));
     return;
   }
 
+  // HTML navigation → page strategy
   if (
     request.mode === "navigate" ||
     request.headers.get("accept")?.includes("text/html")
   ) {
-    event.respondWith(pageFirst(request));
+    event.respondWith(pageStrategy(request));
     return;
   }
 
-  if (
-    url.pathname.startsWith("/_next/") ||
-    url.pathname.endsWith(".css") ||
-    url.pathname.endsWith(".js") ||
-    url.pathname.endsWith(".png") ||
-    url.pathname.endsWith(".jpg") ||
-    url.pathname.endsWith(".jpeg") ||
-    url.pathname.endsWith(".webp") ||
-    url.pathname.endsWith(".svg") ||
-    url.pathname.endsWith(".ico") ||
-    url.pathname.endsWith(".webmanifest")
-  ) {
+  // Static assets → cache first
+  if (isStaticAsset(url.pathname)) {
     event.respondWith(cacheFirst(request));
     return;
   }
 
+  // Default → network first
   event.respondWith(networkFirst(request));
 });
 
+// -----------------------------
+// HELPERS
+// -----------------------------
+function isStaticAsset(path) {
+  return (
+    path.startsWith("/_next/") ||
+    path.endsWith(".css") ||
+    path.endsWith(".js") ||
+    path.endsWith(".png") ||
+    path.endsWith(".jpg") ||
+    path.endsWith(".jpeg") ||
+    path.endsWith(".webp") ||
+    path.endsWith(".svg") ||
+    path.endsWith(".ico") ||
+    path.endsWith(".webmanifest")
+  );
+}
+
+// -----------------------------
+// CACHE FIRST (assets)
+// -----------------------------
 async function cacheFirst(request) {
   const cached = await caches.match(request);
   if (cached) return cached;
@@ -86,9 +102,13 @@ async function cacheFirst(request) {
   const response = await fetch(request);
   const cache = await caches.open(STATIC_CACHE);
   cache.put(request, response.clone());
+
   return response;
 }
 
+// -----------------------------
+// NETWORK FIRST (API / dynamic)
+// -----------------------------
 async function networkFirst(request) {
   try {
     const response = await fetch(request);
@@ -97,13 +117,14 @@ async function networkFirst(request) {
     return response;
   } catch {
     const cached = await caches.match(request);
-    if (cached) return cached;
-
-    return caches.match("/offline");
+    return cached || caches.match("/offline");
   }
 }
 
-async function pageFirst(request) {
+// -----------------------------
+// PAGE STRATEGY (important fix)
+// -----------------------------
+async function pageStrategy(request) {
   try {
     const response = await fetch(request);
     const cache = await caches.open(PAGE_CACHE);
@@ -114,8 +135,6 @@ async function pageFirst(request) {
     if (cached) return cached;
 
     const home = await caches.match("/");
-    if (home) return home;
-
-    return caches.match("/offline");
+    return home || caches.match("/offline");
   }
 }

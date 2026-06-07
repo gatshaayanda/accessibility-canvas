@@ -37,8 +37,10 @@ export default function Header() {
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
     update();
+
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
+
     return () => {
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
@@ -48,9 +50,14 @@ export default function Header() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
-  const toggleLang = () => {
-    setLang(lang === "en" ? "es" : "en");
-  };
+  const toggleLang = () => setLang(lang === "en" ? "es" : "en");
+
+  const LangButton = () => (
+    <button onClick={toggleLang} className="btn btn-outline">
+      <Languages size={16} />
+      {lang.toUpperCase()}
+    </button>
+  );
 
   const brand = useMemo(
     () => (
@@ -76,7 +83,7 @@ export default function Header() {
 
   return (
     <header className="w-full">
-      {/* STATUS BAR */}
+      {/* STATUS BAR (desktop only) */}
       <div className="hidden border-b border-[var(--border)] bg-[var(--surface)] lg:block">
         <div className="container flex items-center justify-between py-2 text-sm">
           <span className="text-[var(--text-secondary)]">
@@ -95,19 +102,17 @@ export default function Header() {
               {online ? "Online" : "Offline"}
             </span>
 
-            <button onClick={toggleLang} className="btn btn-outline">
-              <Languages size={16} />
-              {lang.toUpperCase()}
-            </button>
+            <LangButton />
           </div>
         </div>
       </div>
 
-      {/* MAIN */}
+      {/* MAIN HEADER */}
       <div className="container">
         <div className="flex items-center justify-between py-4">
           {brand}
 
+          {/* DESKTOP NAV */}
           <nav className="hidden items-center gap-1 lg:flex">
             {nav.map((item) => (
               <Link
@@ -124,7 +129,10 @@ export default function Header() {
             ))}
           </nav>
 
+          {/* DESKTOP ACTIONS */}
           <div className="hidden items-center gap-2 lg:flex">
+            <LangButton />
+
             <button
               onClick={() => window.location.reload()}
               className="btn btn-outline"
@@ -134,7 +142,10 @@ export default function Header() {
             </button>
           </div>
 
+          {/* MOBILE ACTIONS */}
           <div className="flex items-center gap-2 lg:hidden">
+            <LangButton />
+
             <button
               onClick={() => window.location.reload()}
               className="btn btn-outline"
@@ -145,6 +156,7 @@ export default function Header() {
             <button
               onClick={() => setOpen((v) => !v)}
               className="btn btn-outline"
+              aria-label="Toggle menu"
             >
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -152,7 +164,7 @@ export default function Header() {
         </div>
       </div>
 
-      {/* MOBILE */}
+      {/* MOBILE MENU */}
       <div
         className={`overflow-hidden border-t border-[var(--border)] bg-[var(--surface)] transition-all duration-300 lg:hidden ${
           open ? "max-h-[70vh]" : "max-h-0"
@@ -176,6 +188,11 @@ export default function Header() {
                 <span>›</span>
               </Link>
             ))}
+
+            {/* MOBILE LANGUAGE (extra accessibility redundancy) */}
+            <div className="mt-4 border-t border-[var(--border)] pt-4">
+              <LangButton />
+            </div>
           </div>
         </div>
       </div>
